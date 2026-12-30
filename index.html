@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ver="4.22">
+<html lang="en" data-ver="4.23">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3570,6 +3570,48 @@ body.mnav:not([data-mnavtab="nook"]):not([data-mnavtab=""]) .wrap>#wrapribbon{di
 #wrapribbon{align-self:stretch;box-sizing:border-box}.wribbon span{min-width:0}
 @media (max-width:480px){.wribbon span{font-size:13px}.wribbon b{display:block;font-size:16px}}
 
+/* ===== v4.23: the Nook as a room ===== */
+.room{position:relative;container-type:inline-size;background:linear-gradient(var(--rw),var(--rw) 60%,var(--rf) 82%);overflow:hidden;border-radius:0 0 26px 26px;margin-bottom:calc(-26px - 9vw);user-select:none;-webkit-user-select:none}
+.nrscene{position:relative}.room.wide{border-radius:26px;margin-bottom:-60px;box-shadow:0 18px 50px rgba(30,12,20,.28)}
+.nrfront{position:relative;display:block;width:100%;height:auto;pointer-events:none}
+.nrwin{position:absolute;overflow:hidden}.nrback{position:absolute;inset:0;width:100%;height:100%}
+.nrbits{position:absolute;inset:0}.nrbits i{position:absolute;top:-6%;width:calc(5px*var(--s));height:calc(5px*var(--s));border-radius:50%;background:#fff;opacity:.9;animation:nrfall linear infinite;will-change:transform}
+.nrbits.petal i{width:calc(8px*var(--s));height:calc(5px*var(--s));background:#F7C6D2;border-radius:60% 40% 60% 40%}.nrbits.leaf i{width:calc(9px*var(--s));height:calc(6px*var(--s));background:#D9752E;border-radius:70% 10% 70% 10%}
+.nrbits.fly i{background:#FFE28A;box-shadow:0 0 8px 2px #FFD45E;animation-name:nrfly}
+@keyframes nrfall{to{transform:translate(18px,62cqw) rotate(300deg)}}.room.wide .nrbits i{animation-name:nrfallw}@keyframes nrfallw{to{transform:translate(18px,29cqw) rotate(300deg)}}.room.wide .nrbits.fly i{animation-name:nrfly}
+@keyframes nrfly{0%,100%{transform:none;opacity:.1}30%{transform:translate(14px,-12px);opacity:1}60%{transform:translate(-8px,-20px);opacity:.3}80%{transform:translate(-16px,-6px);opacity:.95}}
+.nrsteam{position:absolute;pointer-events:none}.nrsteam i{position:absolute;bottom:0;left:28%;width:16%;height:70%;border-radius:9px;background:linear-gradient(transparent,rgba(255,255,255,.75),transparent);filter:blur(1px);opacity:0;animation:nrsteam 4.5s ease-in-out infinite}.nrsteam i+i{left:58%;animation-delay:-2.2s}
+@keyframes nrsteam{30%{opacity:.8}100%{opacity:0;transform:translate(2px,-60%) scaleX(1.8)}}
+.nrfire{position:absolute;pointer-events:none}.nrfire svg{width:100%;height:100%;overflow:visible}.nrfire::before{content:"";position:absolute;inset:-70%;background:radial-gradient(circle,rgba(255,160,70,.45),transparent 62%)}.nrfire svg{position:relative}.nrfire path{transform-origin:50% 100%;animation:nrfl 1.3s ease-in-out infinite alternate}.nrfire .f2{animation-duration:.95s;animation-delay:-.4s}.nrfire .f3{animation-duration:.75s;animation-delay:-.2s}
+@keyframes nrfl{from{transform:scale(1.04,.94) skewX(-2deg)}to{transform:scale(.95,1.07) skewX(3deg)}}
+.room.still *,.room.still *::before,.room.still *::after{animation-play-state:paused!important}
+.nrhot{position:absolute;border:0;background:none;padding:0;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}.room button:focus-visible{outline:3px solid #F1CB7F;outline-offset:2px}.nrhot:active{background:rgba(255,226,160,.14)}
+@media (hover:hover){.nrhot:hover{background:radial-gradient(ellipse,rgba(255,226,160,.16),transparent 70%)}}
+.nrtag{position:absolute;pointer-events:none;font:600 13.5px/1.35 var(--f-body);padding:4px 11px;border-radius:4px;background:#F3DFB4;color:#3B2316;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;border:0}.nrtag.nrbtn{pointer-events:auto;cursor:pointer;padding:9px 14px}
+.nrfam{position:absolute;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.nrfam svg{width:100%;height:100%;overflow:visible;display:block}.nrfam:active svg{transform:scale(.97)}
+.nrbook{position:absolute}.nrbook button{display:block;width:100%;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 6px 7px rgba(0,0,0,.4));transition:transform .25s}.nrbook .cover{--fs:clamp(6px,1.9cqw,9px);width:100%;border-radius:1px 3px 3px 1px}.room.wide .nrbook .cover{--fs:.85cqw}@media (hover:hover){.nrbook button:hover{transform:translateY(-4px)}}
+.nrsay{position:absolute;max-width:min(222px,56cqw);background:#FFF8EA;color:#33211A;border-radius:15px 15px 15px 4px;box-shadow:0 5px 14px rgba(0,0,0,.32);animation:nrpop .35s cubic-bezier(.2,1.4,.4,1)}.nrsay[hidden]{display:none}.nrsay>button{display:block;border:0;background:none;color:inherit;text-align:left;cursor:pointer;padding:8px 12px;font:italic 400 15.5px/1.27 var(--f-body)}.nrsay>button span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nrsay p{margin:0;padding:9px 12px 4px;font:italic 400 15.5px/1.27 var(--f-body)}.nrsay p:last-child{padding-bottom:9px}.nrsacts{display:flex;gap:6px;padding:4px 9px 9px}.nrsacts button{font:600 13.5px var(--f-body);border:0;border-radius:9px;padding:8px 10px;background:#8C2F3C;color:#FFF6E6;cursor:pointer;white-space:nowrap}.nrsacts button+button{background:none;color:#8C2F3C;box-shadow:inset 0 0 0 1.5px rgba(140,47,60,.4)}
+.room.wide .nrsay{max-width:290px}
+@keyframes nrpop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.nrtop{position:absolute;left:20px;right:14px;top:calc(56px + env(safe-area-inset-top,0px));pointer-events:none;color:#2C3A2E}.rdark .nrtop{color:#FBEFD8}.nrtop h1{margin:0;font:italic 600 27px/1.1 var(--f-display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:2px}.nrtop p{margin:0;font-size:14.5px;line-height:1.2;opacity:.82}
+.nrtop #nr-sync{position:absolute;right:0;top:27px;pointer-events:auto}#nr-sync .syncpill{font-size:12px;line-height:1.2;padding:4px 9px;min-height:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}#nr-sync .syncpill[data-state="ok"]{opacity:.85}
+.room.wide .nrtop{top:20px;left:28px;right:28px}.room.wide .nrtop h1{font-size:36px}.room.wide .nrtop p{font-size:17px}.room.wide .nrtop #nr-sync{top:4px}
+body.room-on .wrap>header,body.room-on #wrapribbon{display:none!important}
+body.mnav.room-on .room{width:100vw;margin-left:calc(50% - 50vw);margin-top:calc(-24px - env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + max(6px,114px - 25.2vw))}
+body.mnav:not([data-mnavtab="nook"]) .room{display:none}
+/* while the room is on screen the companion sits in it, not in the corner as well */
+body.room-on.roomvis:not(.touring) .familiar.docked:not(.open){visibility:hidden!important;opacity:0;pointer-events:none}body.room-on.roomvis:not(.touring) .familiar.docked:not(.open) *{visibility:hidden!important;pointer-events:none!important}
+body.room-on .now,body.room-on .finder,body.room-on .startwrap{position:relative;z-index:3}
+body.mnav.room-on .nowcard{grid-template-columns:0 minmax(0,1fr);column-gap:0}body.mnav.room-on .nowcard>.coverbtn{width:0;height:0;overflow:hidden;visibility:hidden}
+/* the update note is a slim line at the bottom, clear of the room */
+body.room-on .verbanner{top:auto;bottom:16px}@media (min-width:761px) and (max-width:1480px){body.room-on .room{margin-top:40px}}
+body.mnav.room-on .verbanner{bottom:calc(72px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;font-size:13.5px;padding:6px 8px 6px 14px;gap:8px;z-index:111}body.mnav.room-on .verbanner .btn{white-space:nowrap;padding:6px 10px;font-size:13px}
+/* one drawn set of icons */
+.mtabbar .mti{display:grid;place-items:center;height:27px}.mtabbar .mti svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.mtabbar .mtl{font-size:12.5px}
+:root[data-season="winter"] .logo .lpump,:root[data-season="winter"] .logo .lleaf,:root[data-season="spring"] .logo .lpump,:root[data-season="spring"] .logo .lleaf{display:none}
+@media (prefers-reduced-motion:reduce){.nrbits,.nrsteam{display:none}.nrfire path,.nrsay{animation:none}}
+.toast{width:max-content;max-width:min(560px,calc(100vw - 28px));box-sizing:border-box}@media (max-width:760px){.toast{font-size:15px;line-height:1.35;padding:10px 14px}}
 </style>
 </head>
 <body>
@@ -3699,6 +3741,6 @@ body.mnav:not([data-mnavtab="nook"]):not([data-mnavtab=""]) .wrap>#wrapribbon{di
 <div id="modal-root"></div>
 
 <script defer src="art.eef59d257e.js"></script>
-<script defer src="app.4155526d34.js"></script>
+<script defer src="app.7e32f90994.js"></script>
 </body>
 </html>
