@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ver="4.24">
+<html lang="en" data-ver="4.25">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3673,6 +3673,28 @@ body #bookcase.rl .plank::before,body #bookcase.rl .plank::after{content:none!im
 }
 body:not(.shelfroom) .rlonly{display:none!important}
 @media (prefers-reduced-motion:reduce){.spine.rsp{transition:none}}
+/* ===== v4.25: every page lives in the room ===== */
+.tbadge[hidden]{display:none!important}
+.serieslist{grid-template-columns:minmax(0,1fr)!important}.serieslist,.scard,.scard>*{min-width:0;max-width:100%}@media (max-width:760px){#view-series .shead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}#view-series .shead>:first-child{grid-column:1/-1}.pk2banner{flex-wrap:wrap}.pk2banner .pkstack{flex:0 0 82px}.pk2banner>div:nth-child(2){flex:1 1 150px;min-width:0}.pk2banner>:last-child:not(:nth-child(2)){flex:1 1 100%;display:flex;flex-direction:row;gap:8px}.pk2banner>:last-child:not(:nth-child(2))>.btn{flex:1}}.scard .srow{width:100%;scroll-snap-type:x proximity;scroll-padding-left:12px}.scard .sbook{scroll-snap-align:start}
+body.inroom.lt{--bg:#F6ECD8;--paper:#FFFAF0;--card:#FFFAF0;--line:#E2D0AE;--muted:#6B5644;--ink:#2A1D16}
+body.inroom.dk{--bg:#231914;--paper:#2E221B;--card:#2E221B;--line:#4C3A2D;--muted:#C2AA92;--ink:#F4E8D6}
+body.inroom{background:none;--wink:#2E3A2F}body.inroom.wdark{--wink:#F6E9CF}
+body.inroom::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='60'%3E%3Cg fill='none' stroke='%23B79A62' stroke-opacity='.22'%3E%3Cpath d='M22 6C12 16 12 24 22 32C32 24 32 16 22 6ZM22 32V42M22 38C16 36 13 32 12 27M22 38C28 36 31 32 32 27'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(var(--w1),var(--w2))}
+body.inroom.mnav[data-mnavtab="nook"]::before{background:repeating-linear-gradient(180deg,rgba(0,0,0,.2) 0 1.5px,transparent 1.5px 58px),linear-gradient(#A87650,#8E6042)}
+body.inroom.wdark.mnav[data-mnavtab="nook"]::before{background:repeating-linear-gradient(180deg,rgba(0,0,0,.35) 0 1.5px,transparent 1.5px 58px),linear-gradient(#50301F,#33201690)}
+body.inroom .wrap>main{position:relative;background:var(--bg);border:1px solid color-mix(in srgb,var(--gold2) 45%,var(--line));border-radius:22px;padding:22px;box-shadow:0 16px 40px rgba(20,8,10,.28),inset 0 0 60px color-mix(in srgb,var(--gold) 7%,transparent);color:var(--ink)}
+body.inroom .mback{background:color-mix(in srgb,var(--w1) 92%,transparent);color:var(--wink)}body.inroom .mback b{color:inherit}body.inroom.wdark .mback .linkbtn{color:#F1CB7F}
+body.inroom .casehint,body.inroom .wrap>footer,body.inroom .appver,body.inroom .appver *,body.inroom #mmore>.label,body.inroom #mmore .mfoot2,body.inroom .casebar>.note{color:var(--wink)!important;opacity:.92}
+body.inroom .hrule{opacity:.5}
+@media (max-width:760px){body.inroom .wrap>main{margin:0 -12px;padding:16px 12px 20px;border-radius:20px}body.inroom #view-friends{min-height:50vh}}
+body.inroom.wdark .mtabbar{background:#2A1713F2;border-top-color:#5A3A28;box-shadow:0 -8px 24px rgba(0,0,0,.35)}body.inroom.wdark .mtabbar button{color:#D3BA98}body.inroom.wdark .mtabbar button[aria-current="page"]{color:#F6D28A;background:rgba(241,203,127,.14)}
+/* on phones the companion sits on the bottom bar, and ducks behind it while you scroll */
+body.mnav .familiar.docked:not(.open):not(.peek){bottom:calc(43px + env(safe-area-inset-bottom,0px));right:8px;transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
+body.mnav .familiar.docked:not(.open):not(.peek) .famcard{width:62px}body.mnav .familiar.docked:not(.open):not(.peek) .fambody{width:62px;height:66px;animation:none}
+body.mnav .familiar.docked:not(.open):not(.peek) :is(.cushion,.famfloor,.famprop,.famhalo,.runes){display:none}
+body.mnav.duck .familiar.docked:not(.open):not(.peek){transform:translateY(38px)}
+@media (prefers-reduced-motion:reduce){body.mnav .familiar.docked{transition:none!important}}
+@media (min-width:761px){body.inroom.shelfroom #bookcase.rl::before,body.inroom #bookcase.rl::after{display:none}body.inroom #bookcase.rl{box-shadow:none;padding-bottom:14px}body.inroom #bookcase.rl .rprop{bottom:6px}}
 </style>
 </head>
 <body>
@@ -3802,6 +3824,6 @@ body:not(.shelfroom) .rlonly{display:none!important}
 <div id="modal-root"></div>
 
 <script defer src="art.eef59d257e.js"></script>
-<script defer src="app.fc686ad260.js"></script>
+<script defer src="app.89a5ee6470.js"></script>
 </body>
 </html>
