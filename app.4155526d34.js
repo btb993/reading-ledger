@@ -1270,11 +1270,11 @@
     botanical: [["#1F3A5F", 214], ["#7A1E22", 358], ["#B8742A", 30], ["#1F5A44", 158], ["#C9963A", 42], ["#3A4048", 210], ["#2E4A2E", 120], ["#4A2A4A", 300], ["#2B5C6B", 192]],
     storybook: [["#5A938C", 174], ["#87A089", 120], ["#C98C6E", 22], ["#A08BB4", 272], ["#D8C9A6", 48], ["#BE7E8C", 346], ["#C8A257", 40], ["#64879A", 202], ["#BF6F49", 16], ["#8FB5A5", 156], ["#A86A86", 330]],
   };
-  const KEY_SPSTY = "reading-ledger-spinestyle", KEY_FLAT = "reading-ledger-flatstacks";
-  let spineStyle = lsGet(KEY_SPSTY, "theme"), flatOn = lsGet(KEY_FLAT, true);
+  const KEY_SPSTY = "reading-ledger-spinestyle", KEY_FLAT = "reading-ledger-livedin";
+  let spineStyle = lsGet(KEY_SPSTY, "theme"), flatOn = lsGet(KEY_FLAT, false);
   const spineStyleNow = () => spineStyle === "theme" ? (SPINE_PAL[effCase()] ? effCase() : "classic") : (SPINE_PAL[spineStyle] || spineStyle === "classic" ? spineStyle : "classic");
   const isStyled = () => !!SPINE_PAL[spineStyleNow()];
-  function paintSpineStyle(){ document.querySelectorAll("#spinestyle-chips [data-sps]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sps === spineStyle)); const f = $("#flat-toggle"); if (f) f.checked = !!flatOn; const bc = $("#bookcase"); if (bc) bc.dataset.spines = spineStyleNow(); }
+  function paintSpineStyle(){ document.querySelectorAll("#spinestyle-chips [data-sps]").forEach(x => x.setAttribute("aria-pressed", x.dataset.sps === spineStyle)); const f = $("#flat-toggle"); if (f) f.checked = !!flatOn; const bc = $("#bookcase"); if (bc) { bc.dataset.spines = spineStyleNow(); bc.classList.toggle("livedin", !!flatOn); } }
   function styledColor(b, st){
     if (spineMode === "individual" && b.spineCustom) return customTone(b.spineCustom);
     const base = spineColorOf(b), [hh, ss] = hexToHsl(base), P = SPINE_PAL[st], hue = ss < .1 ? (st === "storybook" ? 48 : 230) : hh * 360;
@@ -1338,7 +1338,7 @@
     const common = `type="button" draggable="true" data-id="${esc(b.id)}" data-open="${esc(b.id)}" title="${esc(tip)}"`;
     if (flat) {
       const w = Math.round(h0 * .66), h = Math.max(18, Math.round(w0 * .72)), fs = Math.max(9, Math.min(13, h * .5, (w - 26) / (title.length * .52)));
-      return `<button class="spine sty flat${lite ? " lite" : ""}${loved ? " loved" : ""}" ${common} style="--c:${c};--sfs:${fs.toFixed(1)}px;width:${w}px;height:${h}px;margin-left:${hashNum(b.id, 9) - 4}px"><span class="ftt">${esc(title)}</span></button>`;
+      return `<button class="spine sty flat${lite ? " lite" : ""}${loved ? " loved" : ""}" ${common} style="--c:${c};--sfs:${fs.toFixed(1)}px;width:${w}px;height:${h}px;--ox:${hashNum(b.id, 9) - 4}px"><span class="ftt">${esc(title)}</span></button>`;
     }
     const w = w0, h = h0;
     const ty = st === "gothic" ? Math.round(h * .22) : st === "botanical" ? 16 : 14; let th = Math.round(h * (st === "gothic" ? .56 : st === "botanical" ? .5 : .52));
@@ -1525,7 +1525,7 @@
       for (let i = 0; i < list.length; i++) {
         const n = plan.get(i);
         if (n) { const grp = list.slice(i, i + n); items.push(`<div class="flatstack">${grp.map((b, j) => styledSpine(b, i + j, true)).join("")}</div>`); grp.forEach(b => items.push(at(b.id), slot(b.id))); i += n - 1; continue; }
-        const b = list[i]; let sp = spine(b, i); if (i > 0 && [...plan.keys()].some(s => s + plan.get(s) === i) && !mine.some(t => t.after === list[i - 1].id) && !decorating) sp = sp.replace('class="spine', 'class="spine leanpile'); items.push(sp, at(b.id), slot(b.id));
+        const b = list[i]; let sp = spine(b, i); if (flatOn && i > 0 && [...plan.keys()].some(s => s + plan.get(s) === i) && !mine.some(t => t.after === list[i - 1].id) && !decorating) sp = sp.replace('class="spine', 'class="spine leanpile'); items.push(sp, at(b.id), slot(b.id));
       }
       items.push(mine.filter(t => t.after === "$" || (t.after !== "^" && !ids.has(t.after))).map(tag).join(""));
       if (decorating && !list.length) items.push(slot("$"));
@@ -2260,7 +2260,7 @@
     el.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
       <div class="scopebar"><span class="label">Statistics for</span><div class="seg" id="stat-scope"><button type="button" data-scope="all" aria-pressed="${!scoped}">All time</button>${[...years].reverse().map(y => `<button type="button" data-scope="${y}" aria-pressed="${statScope === y}">${y}</button>`).join("")}</div></div>
       ${scoped ? `<h2 class="scopetitle">Your ${statScope} in books</h2>` : ""}
-      ${wrapBar()}
+      ${wrapHero()}${wrapBar()}
       <div class="kpis">
         <div class="kpi"><span class="label">Books read</span><span class="v">${read.length}</span><span class="s">${scoped ? `finished in ${statScope}` : `${read.filter(b => yearOf(b.finished) === now.getFullYear()).length} this year`}</span></div>
         <div class="kpi"><span class="label">Pages turned</span><span class="v">${totalPages.toLocaleString()}</span><span class="s">${scoped ? `in ${statScope}` : "including books in progress"}</span></div>
@@ -3567,7 +3567,7 @@
   $("#now").addEventListener("click", e => { const f = e.target.closest("[data-finish]"); if (f) { const b = books.find(x => x.id === f.dataset.finish); if (b) openEditor(b, false, { moveTo: "read" }); } });
 
   $("#spinestyle-chips").addEventListener("click", e => { const c = e.target.closest("[data-sps]"); if (!c) return; spineStyle = c.dataset.sps; lsSet(KEY_SPSTY, spineStyle); paintSpineStyle(); renderShelf(); });
-  $("#flat-toggle").addEventListener("change", e => { flatOn = e.target.checked; lsSet(KEY_FLAT, flatOn); renderShelf(); });
+  $("#flat-toggle").addEventListener("change", e => { flatOn = e.target.checked; lsSet(KEY_FLAT, flatOn); paintSpineStyle(); renderShelf(); });
   paintSpineStyle();
   function paintArrange(){ document.querySelectorAll("#arrange-chips [data-arr]").forEach(x => x.setAttribute("aria-pressed", x.dataset.arr === arrangeBy)); }
   paintArrange();
@@ -8657,7 +8657,9 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     return new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer";
       const t = setTimeout(() => res(null), ms); im.onload = () => { clearTimeout(t); res(im.naturalWidth > 8 ? im : null); }; im.onerror = () => { clearTimeout(t); res(null); }; im.src = src; });
   }
-  async function coverImg(b){ // a cover we are allowed to draw (needs CORS); otherwise null and we paint one
+  const coverMemo = new Map();
+  function coverImg(b){ if (!b.cover) return Promise.resolve(null); const k = b.cover; if (!coverMemo.has(k)) { coverMemo.set(k, coverImg0(b)); if (coverMemo.size > 80) coverMemo.delete(coverMemo.keys().next().value); } return coverMemo.get(k); }
+  async function coverImg0(b){ // a cover we are allowed to draw (needs CORS); otherwise null and we paint one
     if (!b.cover) return null;
     if (b.cover.startsWith("data:")) return loadImg(b.cover);
     const src = coverMap[b.cover] || b.cover;
@@ -8818,17 +8820,18 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     if (!CARDS[kind]) return;
     document.getElementById("share-ov")?.remove();
     const ov = document.createElement("div"); ov.id = "share-ov"; ov.className = "shareov";
-    ov.innerHTML = `<div class="sharebox" role="dialog" aria-modal="true" aria-label="Share card"><div class="sharehead"><b>${esc(CARDS[kind][0])}</b><button class="iconbtn" type="button" data-sh="close" aria-label="Close">✕</button></div><div class="sharepre"><div class="progress dots famload">${famMini("happy")}<span>Painting your card</span><i class="famstack" aria-hidden="true">📚</i></div></div><div class="sharebtns" hidden><button class="btn primary" type="button" data-sh="share">⤴ Share</button><button class="btn" type="button" data-sh="save">⤓ Save image</button></div><p class="note sharenote">Sized for Instagram and WhatsApp stories.</p></div>`;
+    ov.innerHTML = `<div class="sharebox" role="dialog" aria-modal="true" aria-label="Share card"><div class="sharehead"><b>${esc(CARDS[kind][0])}</b><button class="iconbtn" type="button" data-sh="close" aria-label="Close">✕</button></div><div class="sharepre"><div class="progress dots famload">${famMini("happy")}<span>Painting your card</span><i class="famstack" aria-hidden="true">📚</i></div></div><div class="sharecap" hidden><textarea rows="3" aria-label="Caption">${esc(cardCaption(kind, arg))}</textarea><button class="btn small" type="button" data-sh="copy">❝ Copy caption</button></div><div class="sharebtns" hidden><button class="btn primary" type="button" data-sh="share">⤴ Share</button><button class="btn" type="button" data-sh="save">⤓ Save image</button></div><p class="note sharenote">Story-sized for Instagram, TikTok and WhatsApp. On a phone, Share opens your apps; the caption is copied too, so you can paste it.</p></div>`;
     document.body.append(ov);
     let canvas, blob, url;
     const close = () => { ov.remove(); if (url) URL.revokeObjectURL(url); };
     ov.addEventListener("click", async e => {
       if (e.target === ov || e.target.closest('[data-sh="close"]')) return close();
       const a = e.target.closest("[data-sh]"); if (!a || !blob) return;
-      const name = `my-book-nook-${kind}${arg && kind === "year" ? "-" + arg : ""}.png`;
+      const name = `my-book-nook-${kind === "wslide" ? "wrapped-" + String(arg).replace("|", "-") : kind}${arg && kind === "year" ? "-" + arg : ""}.png`, cap = ov.querySelector(".sharecap textarea")?.value || "";
+      if (a.dataset.sh === "copy") { toast(await copyText(cap) ? "Caption copied. Paste it under your post." : "Couldn't copy. Select the text and copy it yourself."); return; }
       if (a.dataset.sh === "share") {
         const file = new File([blob], name, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: CARDS[kind][0] }); } catch {} return; }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { copyText(cap); try { await navigator.share({ files: [file], title: CARDS[kind][0], text: cap }); } catch {} return; }
         toast("Your browser can't share images directly, so it's been saved instead.");
       }
       const l = document.createElement("a"); l.href = url; l.download = name; document.body.append(l); l.click(); l.remove();
@@ -8838,10 +8841,10 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
       blob = await new Promise(res => canvas.toBlob(res, "image/png"));
       url = URL.createObjectURL(blob);
       ov.querySelector(".sharepre").innerHTML = `<img src="${url}" alt="Your share card">`;
-      ov.querySelector(".sharebtns").hidden = false;
+      ov.querySelector(".sharebtns").hidden = false; ov.querySelector(".sharecap").hidden = false;
     } catch (err) { ov.querySelector(".sharepre").innerHTML = `<p class="note">${esc(err && err.message || "Couldn't paint the card.")}</p>`; }
   }
-  document.addEventListener("click", e => { const s = e.target.closest("[data-share]"); if (!s) return; e.preventDefault(); shareCard(s.dataset.share, s.dataset.share === "year" ? +s.dataset.year : s.dataset.id); });
+  document.addEventListener("click", e => { const s = e.target.closest("[data-share]"); if (!s) return; e.preventDefault(); e.stopPropagation(); shareCard(s.dataset.share, s.dataset.share === "year" ? +s.dataset.year : s.dataset.id); });
   // ================= Wrap-ups: your quarter and your year, told as a little story =================
   function parsePeriod(p){
     const m = String(p || "").match(/^(\d{4})(?:-Q([1-4]))?$/); if (!m) return null;
@@ -8880,56 +8883,304 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
       dnf: books.filter(b => b.shelf === "dnf" && inPeriod(P, b.abandoned)).length,
       series: [...new Set(list.filter(b => b.seriesName).map(b => b.seriesName))].length };
   }
+  // ---- v4.22: Wrapped, told as a story you can share slide by slide ----
+  const W_MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const W_MFULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function wrapExtra(D){ // the extra numbers the v4.22 slides need
+    if (D.x) return D.x;
+    const { P } = D, months = P.q ? [0, 1, 2].map(k => (P.q - 1) * 3 + k) : [...Array(12).keys()];
+    const byMonth = months.map(m => [m, D.list.filter(b => /^\d{4}-\d{2}/.test(b.finished || "") && +b.finished.slice(5, 7) - 1 === m).length]);
+    const dated = byMonth.reduce((s, [, n]) => s + n, 0), peak = byMonth.slice().sort((a, b) => b[1] - a[1])[0];
+    let dna = []; try { dna = dnaFor(D.list); } catch {}
+    let habits = []; try { habits = habitsOf(D.list); } catch {}
+    const who = lsGet("reading-ledger-readername", "");
+    const now = new Date(), done = !P.live || (!P.q && now.getMonth() === 11 && now.getDate() >= 15);
+    const peaks = peak && peak[1] ? byMonth.filter(m => m[1] === peak[1]).map(m => m[0]) : [];
+    return D.x = { byMonth, dated, peak: peak && peak[1] ? peak : null, peaks, peakTxt: peaks.length ? (peaks.length === 1 ? `${W_MFULL[peaks[0]]} was` : `${peaks.slice(0, -1).map(m => W_MFULL[m]).join(", ")} and ${W_MFULL[peaks.at(-1)]} were`) : "", dna, habits, who, done, stackCm: Math.round(D.pages / 2 * .01) };
+  }
+  const wTitleOf = D => D.P.q ? `Q${D.P.q} ${D.P.y}` : String(D.P.y);
   function wrapSlides(D){
-    const { P } = D, fam = famChosen ? famName(familiar) : "", big = (v, l) => `<div class="wbig"><b>${v}</b><span>${l}</span></div>`;
+    const { P } = D, X = wrapExtra(D), fam = famChosen ? famName(familiar) : "";
+    const big = (v, l, n) => `<div class="wbig"><b${n != null ? ` data-count="${n}"` : ""}>${v}</b><span>${l}</span></div>`;
     const cov = (b, cls = "") => `<div class="wcov ${cls}">${coverHTML(b)}</div>`;
     const S = [];
-    S.push({ a: "#8A4FBF", h: `<div class="wkick">Your ${P.word}${P.live ? " so far" : ""}, wrapped</div><div class="wtitle">${P.q ? `Q${P.q}` : P.y}</div><div class="wsub">${esc(P.span)}</div>
+    S.push({ id: "intro", a: "#8A4FBF", b: "#C94F7C", h: `<div class="wkick">${X.who ? `${esc(X.who)}'s ${P.word} in books` : `Your ${P.word} in books`}</div>
+      <div class="wtitle">${[...(P.q ? `Q${P.q}` : String(P.y))].map((c, k) => `<span style="--k:${k}">${c}</span>`).join("")}</div><div class="wword">${X.done ? "Wrapped" : "Wrapped, so far"}</div><div class="wsub">${esc(P.span)}</div>
       ${famChosen ? `<div class="wfam">${famArt(familiar)}</div><p class="wsay">“${esc(fam)} has been keeping count. Ready?”</p>` : `<p class="wsay">Let's look back at what you read.</p>`}` });
     const cmp = D.prevN ? (D.n > D.prevN ? `That's ${D.n - D.prevN} more than last ${P.word}.` : D.n === D.prevN ? `Exactly as many as last ${P.word}. Steady as a candle.` : `A gentler ${P.word} than the last (${D.prevN}), and that's fine.`) : "";
-    S.push({ a: "#C9822E", h: `<div class="wkick">You finished</div>${big(D.n, D.n === 1 ? "book" : "books")}
-      <div class="wrow">${D.pages ? big(D.pages.toLocaleString(), "pages") : ""}${D.mins >= 30 ? big(fmtMins(D.mins), "by candlelight") : ""}${D.avg ? big(D.avg.toFixed(1) + "★", "average") : ""}</div>${cmp ? `<p class="wsay">${cmp}</p>` : ""}` });
-    if (D.n >= 2) S.push({ a: "#3E7A8C", h: `<div class="wkick">It all began with</div><div class="wpair">${cov(D.list[0])}<div class="warrow">…and ended with</div>${cov(D.list.at(-1))}</div>
+    S.push({ id: "count", a: "#C9822E", b: "#E2643A", h: `<div class="wkick">You finished</div>${big(D.n, D.n === 1 ? "book" : "books", D.n)}
+      <div class="wrow">${D.pages ? big(D.pages.toLocaleString(), "pages", D.pages) : ""}${D.mins >= 30 ? big(fmtMins(D.mins), "by candlelight") : ""}${D.avg ? big(D.avg.toFixed(1) + "★", "average") : ""}</div>
+      ${cmp ? `<p class="wsay">${cmp}</p>` : ""}${X.stackCm >= 3 ? `<p class="wfact">Stacked up, that's about <b>${X.stackCm} cm</b> of paper.</p>` : ""}` });
+    if (X.dated >= 3) { const mx = Math.max(...X.byMonth.map(m => m[1]), 1); S.push({ id: "months", a: "#3E7A8C", b: "#4A7AC4", h: `<div class="wkick">Your ${P.word}, month by month</div>
+      <div class="wmonths">${X.byMonth.map(([m, n]) => `<div class="${X.peaks.includes(m) ? "pk" : ""}"><b>${n || ""}</b><i style="--h:${n / mx * 100}%"></i><span>${W_MN[m].slice(0, P.q ? 3 : 1)}</span></div>`).join("")}</div>
+      ${X.peak ? `<p class="wsay">${X.peaks.length === 1 ? `<b>${W_MFULL[X.peak[0]]}</b> was your month: ${X.peak[1]} book${X.peak[1] > 1 ? "s" : ""}.` : `Your busiest months: <b>${X.peaks.map(m => W_MFULL[m]).join(", ")}</b>, with ${X.peak[1]} books each.`}</p>` : ""}` }); }
+    if (D.n >= 2) S.push({ id: "bookends", a: "#2E6A8C", b: "#7A3FC4", h: `<div class="wkick">It all began with</div><div class="wpair">${cov(D.list[0])}<div class="warrow">…and ended with</div>${cov(D.list.at(-1))}</div>
       <p class="wsay"><i>${esc(D.list[0].title)}</i> to <i>${esc(D.list.at(-1).title)}</i></p>` });
-    if (D.fav) S.push({ a: "#C94F7C", h: `<div class="wkick">Your favourite of the ${P.word}</div>${cov(D.fav, "hero")}<div class="wname">${esc(D.fav.title)}</div><div class="wstars">${"★".repeat(Math.round(D.fav.rating))}</div>
+    if (D.fav) S.push({ id: "fav", a: "#C94F7C", b: "#8A4FBF", h: `<div class="wkick">Your favourite of the ${P.word}</div>${cov(D.fav, "hero")}<div class="wname">${esc(D.fav.title)}</div><div class="wstars">${"★".repeat(Math.round(D.fav.rating))}</div>
       ${D.best.length > 1 ? `<ol class="wlist">${D.best.slice(1, 5).map(b => `<li><span>${esc(b.title)}</span><b>${b.rating}★</b></li>`).join("")}</ol>` : ""}` });
-    if (D.genres.length) { const mx = D.genres[0][1]; S.push({ a: D.dna?.c || "#7A3FC4", h: `<div class="wkick">You lived mostly in</div><div class="wname big">${esc(D.genres[0][0])}</div>
-      <div class="wbars">${D.genres.map(([g, n]) => `<div><span>${esc(g)}</span><b>${n}</b><i style="--w:${n / mx * 100}%"></i></div>`).join("")}</div>
-      ${D.dna ? `<p class="wsay">This ${P.word} you read like <b style="color:${D.dna.c}">${D.dna.g} ${esc(D.dna.name)}</b>.</p>` : ""}` }); }
-    if (D.tropes.length || D.feels.length) S.push({ a: "#B8312F", h: `${D.tropes.length ? `<div class="wkick">The tropes that had your heart</div><div class="wchips">${D.tropes.map(([t, n], i) => `<span class="${i ? "" : "top"}">${esc(t)}${n > 1 ? ` · ${n}` : ""}</span>`).join("")}</div>` : ""}
-      ${D.feels.length ? `<div class="wkick" style="margin-top:22px">And they made you feel</div><div class="wfeel" style="--fc:${feelLook(D.feels[0][0]).c}"><i>${feelLook(D.feels[0][0]).g}</i><b>${esc(D.feels[0][0])}</b></div>${D.feels.length > 1 ? `<div class="wchips">${D.feels.slice(1).map(([f]) => `<span>${feelLook(f).g} ${esc(f)}</span>`).join("")}</div>` : ""}` : ""}` });
-    if (D.authors.length) S.push({ a: "#2E6A55", h: `<div class="wkick">Your author of the ${P.word}</div><div class="wname big">${esc(D.authors[0][0])}</div><div class="wsub">${D.authors[0][1]} book${D.authors[0][1] > 1 ? "s" : ""}</div>
+    if (D.genres.length) { const mx = D.genres[0][1]; S.push({ id: "genres", a: "#7A3FC4", b: "#3E9C8C", h: `<div class="wkick">You lived mostly in</div><div class="wname big">${esc(D.genres[0][0])}</div>
+      <div class="wbars">${D.genres.slice(0, 5).map(([g, n]) => `<div><span>${esc(g)}</span><b>${n}</b><i style="--w:${n / mx * 100}%"></i></div>`).join("")}</div>` }); }
+    if (D.tropes.length) S.push({ id: "tropes", a: "#B8312F", b: "#C94F7C", h: `<div class="wkick">The trope that had your heart</div><div class="wname big">${esc(D.tropes[0][0])}</div>
+      ${D.tropes.length > 1 ? `<div class="wchips">${D.tropes.slice(1).map(([t, n]) => `<span>${esc(t)}${n > 1 ? ` · ${n}` : ""}</span>`).join("")}</div>` : ""}` });
+    if (D.feels.length) { const L0 = feelLook(D.feels[0][0]), tot = D.feels.reduce((s, [, v]) => s + v, 0); S.push({ id: "feels", a: hexOf(L0.c), b: "#4A5A9C", h: `<div class="wkick">Your books made you feel</div>
+      <div class="wfeel" style="--fc:${L0.c}"><i>${L0.g}</i><b>${esc(D.feels[0][0])}</b></div>
+      <div class="wband">${D.feels.map(([f, v]) => `<i style="--fc:${feelLook(f).c};flex:${v / tot}"></i>`).join("")}</div>
+      ${D.feels.length > 1 ? `<div class="wchips">${D.feels.slice(1).map(([f]) => `<span>${feelLook(f).g} ${esc(f)}</span>`).join("")}</div>` : ""}` }); }
+    const d0 = X.dna[0], d1 = X.dna[1] && X.dna[1].score > .12 ? X.dna[1] : null;
+    if (d0 && d0.score > 0) S.push({ id: "dna", a: hexOf(d0.c), b: d1 ? hexOf(d1.c) : "#C9A24E", h: `<div class="wkick">This ${P.word} you were</div><div class="wglyph" style="--fc:${d0.c}">${d0.g}</div>
+      <div class="wname big">${esc(hybridName(d0, d1))}</div>${d1 ? `<div class="wsub">${esc(d0.name)} × ${esc(d1.name)}</div>` : ""}<p class="wsay">${esc(d0.d || "")}</p>
+      ${X.habits.length ? `<div class="wchips">${X.habits.slice(0, 3).map(h => `<span>${h[0]} ${esc(h[1])}</span>`).join("")}</div>` : ""}` });
+    if (D.authors.length) S.push({ id: "author", a: "#2E6A55", b: "#C9A24E", h: `<div class="wkick">Your author of the ${P.word}</div><div class="wname big">${esc(D.authors[0][0])}</div><div class="wsub">${D.authors[0][1]} book${D.authors[0][1] > 1 ? "s" : ""}</div>
       ${D.fresh.length ? `<p class="wsay">You met <b>${D.fresh.length}</b> new author${D.fresh.length > 1 ? "s" : ""}${D.fresh.length <= 4 ? `: ${D.fresh.map(esc).join(", ")}` : `, including ${D.fresh.slice(0, 3).map(esc).join(", ")}`}.</p>` : ""}` });
-    const rec = [D.longest && [`Longest`, `${esc(D.longest.title)}`, `${D.longest.pages} pages`], D.shortest && D.shortest !== D.longest && [`Shortest`, esc(D.shortest.title), `${D.shortest.pages} pages`],
-      D.fastest && [`Fastest read`, esc(D.fastest.b.title), `${D.fastest.d} day${D.fastest.d > 1 ? "s" : ""}`], D.month && [`Busiest month`, D.month[0], `${D.month[1]} books`], D.series && [`Series`, `${D.series} visited`, ""],
-      D.dnf && [`Let go of`, `${D.dnf} book${D.dnf > 1 ? "s" : ""}`, "no guilt"]].filter(Boolean);
-    if (rec.length) S.push({ a: "#4A5A9C", h: `<div class="wkick">The record book</div><div class="wrec">${rec.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ""}</div>`).join("")}</div>` });
-    S.push({ a: "#C9A24E", h: `<div class="wkick">That was your ${P.word}</div><div class="wtitle sm">${P.label}</div><div class="wmosaic">${D.list.slice(-12).map(b => cov(b)).join("")}</div>
+    const rec = wrapRecords(D);
+    if (rec.length) S.push({ id: "records", a: "#4A5A9C", b: "#3E7A8C", h: `<div class="wkick">The record book</div><div class="wrec">${rec.map(([l, v, s]) => `<div><span>${l}</span><b>${esc(v)}</b>${s ? `<small>${s}</small>` : ""}</div>`).join("")}</div>` });
+    S.push({ id: "finale", a: "#C9A24E", b: "#8A4FBF", h: `<div class="wkick">That was your ${P.word}</div><div class="wtitle sm">${P.label}</div><div class="wmosaic">${D.list.slice(-12).map(b => cov(b)).join("")}</div>
       <p class="wsay">${famChosen ? `“${esc(fam)} is very proud of you.”` : "Here's to the next chapter."}</p>
-      <div class="wacts"><button class="btn primary" type="button" data-share="wrap" data-id="${P.key}">⤴ Share my wrap-up</button><button class="btn" type="button" data-wx>Close</button></div>`, end: true });
+      <div class="wacts"><button class="btn primary" type="button" data-wshareall="${P.key}">⤴ Share all my cards</button><button class="btn" type="button" data-share="wrap" data-id="${P.key}">One summary card</button><button class="btn" type="button" data-wfirst>↺ Watch again</button><button class="btn" type="button" data-wx>Close</button></div>`, end: true });
     return S;
   }
-  function openWrap(key){
+  function wrapRecords(D){
+    return [D.longest && [`Longest`, D.longest.title, `${D.longest.pages} pages`], D.shortest && D.shortest !== D.longest && [`Shortest`, D.shortest.title, `${D.shortest.pages} pages`],
+      D.fastest && [`Fastest read`, D.fastest.b.title, `${D.fastest.d} day${D.fastest.d > 1 ? "s" : ""}`], D.month && [`Busiest month`, D.month[0], `${D.month[1]} books`], D.series && [`Series`, `${D.series} visited`, ""],
+      D.dnf && [`Let go of`, `${D.dnf} book${D.dnf > 1 ? "s" : ""}`, "no guilt"]].filter(Boolean);
+  }
+  function wCountUp(root){
+    const els = root.querySelectorAll("[data-count]"); if (!els.length) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t0 = performance.now(), D = 1100;
+    els.forEach(e => { e.dataset.final = e.textContent; e.textContent = "0"; });
+    const step = t => { const k = Math.min(1, (t - t0 - 250) / D), v = 1 - Math.pow(1 - Math.max(0, k), 3);
+      els.forEach(e => { if (!e.isConnected) return; e.textContent = k >= 1 ? e.dataset.final : Math.round(+e.dataset.count * v).toLocaleString(); });
+      if (k < 1 && root.isConnected) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function openWrap(key, at = 0){
     const D = wrapData(key); if (!D) return;
     if (!D.n) { toast(`No finished books in ${parsePeriod(key).label} yet. Add finish dates to see this wrap-up.`, 5000); return; }
     try { const seen = lsGet("reading-ledger-wrapseen", []); if (!seen.includes(key)) lsSet("reading-ledger-wrapseen", [...seen, key].slice(-40)); } catch {}
-    const S = wrapSlides(D); let i = 0;
+    const S = wrapSlides(D); let i = Math.max(0, Math.min(S.length - 1, at));
     document.getElementById("wrap-ov")?.remove();
     const ov = document.createElement("div"); ov.id = "wrap-ov"; ov.className = "wrapov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", `${D.P.label} wrap-up`);
-    document.body.append(ov);
+    ov.innerHTML = `<div class="waur" aria-hidden="true"><i></i><i></i><i></i></div><div class="wgrain" aria-hidden="true"></div><div class="wsparks" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="left:${(k * 37) % 100}%;top:${(k * 53) % 100}%;animation-delay:${(k * .7) % 5}s">✦</i>`).join("")}</div><div class="wstage"></div>`;
+    document.body.append(ov); document.body.classList.add("wrapping");
+    const stage = ov.querySelector(".wstage"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, DUR = 9000;
+    let auto = !reduce && lsGet("reading-ledger-wrapauto", true), acc = 0, last = performance.now(), held = false, holdT = 0, eat = false, raf = 0;
     const paint = dir => {
-      ov.style.setProperty("--wa", S[i].a);
-      ov.innerHTML = `<div class="wbars-top">${S.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("")}</div><button class="wclose" type="button" data-wx aria-label="Close">✕</button>
-        <div class="wslide ${dir || ""}${S[i].end ? " end" : ""}">${S[i].h}</div>${S[i].end ? "" : `<div class="whint">tap to continue</div>`}
+      ov.style.setProperty("--wa", S[i].a); ov.style.setProperty("--wb", S[i].b || S[i].a); acc = 0;
+      stage.innerHTML = `<div class="wbars-top">${S.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"><b></b></i>`).join("")}</div>
+        <button class="wplay" type="button" data-wplay aria-label="${auto ? "Pause" : "Play"}" title="${auto ? "Pause (or hold the screen)" : "Play"}"${S[i].end ? " hidden" : ""}>${auto ? "❚❚" : "▶"}</button><button class="wclose" type="button" data-wx aria-label="Close">✕</button>
+        <div class="wslide ${dir || ""}${S[i].end ? " end" : ""}" data-slide="${S[i].id}">${S[i].h}</div>
+        <div class="wfoot">${S[i].end ? "" : `<button class="wsharebtn" type="button" data-share="wslide" data-id="${D.P.key}|${S[i].id}">⤴ Share this card</button><span class="whint">tap to continue</span>`}</div>
         <button class="wnav prev" type="button" data-wprev aria-label="Back"${i ? "" : " hidden"}></button>${S[i].end ? "" : `<button class="wnav next" type="button" data-wnext aria-label="Next"></button>`}`;
+      wCountUp(stage);
     };
-    const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+    const tick = t => { const dt = t - last; last = t; if (!ov.isConnected) return;
+      const bar = stage.querySelector(".wbars-top i.on b");
+      if (auto && !held && !S[i].end && !document.hidden && !document.getElementById("share-ov")) { acc += dt; if (acc >= DUR) { go(1); } }
+      if (bar) bar.style.width = S[i].end ? "100%" : `${Math.min(100, acc / DUR * 100)}%`;
+      raf = requestAnimationFrame(tick); };
+    const close = () => { cancelAnimationFrame(raf); ov.remove(); document.body.classList.remove("wrapping"); document.removeEventListener("keydown", onKey); };
     const go = d => { const j = i + d; if (j < 0 || j >= S.length) return; i = j; paint(d > 0 ? "fwd" : "back"); };
-    const onKey = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(1); } else if (e.key === "ArrowLeft") go(-1); };
-    ov.addEventListener("click", e => { if (e.target.closest("[data-wx]")) return close(); if (e.target.closest("[data-share]")) return; if (e.target.closest("[data-wprev]")) return go(-1); if (e.target.closest("[data-wnext]")) return go(1); });
+    const onKey = e => { if (document.getElementById("share-ov")) return; if (e.key === "Escape") close(); else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(1); } else if (e.key === "ArrowLeft") go(-1); };
+    ov.addEventListener("pointerdown", e => { if (e.target.closest("button:not(.wnav)")) return; clearTimeout(holdT); holdT = setTimeout(() => { held = true; ov.classList.add("held"); }, 260); });
+    const release = () => { clearTimeout(holdT); if (held) { held = false; eat = true; ov.classList.remove("held"); setTimeout(() => eat = false, 60); } };
+    ov.addEventListener("pointerup", release); ov.addEventListener("pointercancel", release); ov.addEventListener("pointerleave", release);
+    ov.addEventListener("click", e => {
+      if (eat) { eat = false; return; }
+      if (e.target.closest("[data-wx]")) return close();
+      if (e.target.closest("[data-share]")) return;
+      const all = e.target.closest("[data-wshareall]"); if (all) return shareWrapAll(all.dataset.wshareall);
+      if (e.target.closest("[data-wplay]")) { auto = !auto; lsSet("reading-ledger-wrapauto", auto); const b = e.target.closest("[data-wplay]"); b.textContent = auto ? "❚❚" : "▶"; b.setAttribute("aria-label", auto ? "Pause" : "Play"); return; }
+      if (e.target.closest("[data-wfirst]")) { i = 0; return paint("back"); }
+      if (e.target.closest("[data-wprev]")) return go(-1); if (e.target.closest("[data-wnext]")) return go(1); });
     document.addEventListener("keydown", onKey);
-    paint();
+    paint(); raf = requestAnimationFrame(tick);
   }
+  // ---- the painted card for each slide ----
+  function wcBg(x, F, D, a, b, idx, total){
+    const W = SC.W, H = SC.H; a = hexOf(a); b = hexOf(b || a);
+    const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, "#24122A"); g.addColorStop(.6, "#150A18"); g.addColorStop(1, "#0B060D"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const blob = (cx, cy, r, c, al) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, c + al); rg.addColorStop(1, c + "00"); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
+    blob(W * .2, H * .18, W * .95, a, "88"); blob(W * .95, H * .55, W * .8, b, "66"); blob(W * .1, H * .95, W * .75, a, "55");
+    let seed = 11 + idx * 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let k = 0; k < 9000; k++) { x.fillStyle = rnd() > .5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)"; x.fillRect(rnd() * W, rnd() * H, 2, 2); }
+    for (let k = 0; k < 90; k++) { const sx = rnd() * W, sy = rnd() * H, s = rnd() * 2.2 + .4; x.fillStyle = `rgba(255,236,190,${.12 + rnd() * .5})`; x.beginPath(); x.arc(sx, sy, s, 0, 7); x.fill(); }
+    for (let k = 0; k < 6; k++) { const sx = rnd() * W, sy = 260 + rnd() * (H - 520), s = 9 + rnd() * 10; x.save(); x.translate(sx, sy); x.fillStyle = "rgba(255,226,160,.5)"; x.beginPath(); for (let q = 0; q < 8; q++) { const an = q * Math.PI / 4, r2 = q % 2 ? s * .22 : s; x.lineTo(Math.cos(an) * r2, Math.sin(an) * r2); } x.fill(); x.restore(); }
+    // story bars, like the slides in the app
+    const bx = 90, bw = W - 180, gap = 8, sw = (bw - gap * (total - 1)) / total;
+    for (let k = 0; k < total; k++) { x.fillStyle = k <= idx ? "#E9C77E" : "rgba(251,239,216,.22)"; rr(x, bx + k * (sw + gap), 76, sw, 7, 3.5); x.fill(); }
+    x.fillStyle = "#E9C77E"; x.font = `600 28px ${F.c}`; x.textAlign = "center"; if ("letterSpacing" in x) x.letterSpacing = "9px";
+    x.fillText(`✦ ${wTitleOf(D)} WRAPPED ✦`, W / 2, 160); if ("letterSpacing" in x) x.letterSpacing = "0px";
+    const X = wrapExtra(D); x.fillStyle = "rgba(251,239,216,.6)"; x.font = `italic 32px ${F.d}`; x.fillText(`${X.who ? X.who + " · " : ""}My Book Nook`, W / 2, H - 92);
+  }
+  function wcKick(x, F, t, y, col = "#E9C77E"){ x.fillStyle = col; x.font = `600 30px ${F.c}`; x.textAlign = "center"; if ("letterSpacing" in x) x.letterSpacing = "6px"; x.fillText(t.toUpperCase(), SC.W / 2, y); if ("letterSpacing" in x) x.letterSpacing = "0px"; }
+  function wcBig(x, F, t, y, max = 120, col = "#FBEFD8", glow){ x.fillStyle = col; fitFont(x, t, F.d, max, 48, SC.W - 160); x.textAlign = "center"; if (glow) { x.save(); x.shadowColor = glow; x.shadowBlur = 40; }
+    const l = wrap(x, t, SC.W - 160); const lh = parseInt(x.font.match(/(\d+)px/)[1]) * 1.08; let yy = y; l.slice(0, 2).forEach((s, k) => x.fillText(s, SC.W / 2, y + k * lh)); yy = y + Math.min(2, l.length) * lh; if (glow) x.restore(); return yy; }
+  function wcSay(x, F, t, y, size = 44, col = "#FBEFD8", lines = 4){ x.fillStyle = col; x.font = `italic ${size}px ${F.d}`; return textBlock(x, t, SC.W / 2, y, SC.W - 220, size * 1.3, lines); }
+  async function wcFam(x, cx, cy, s){ try { if (!famChosen) return; const svg = famArt(familiar); if (!svg || !/^\s*<svg/.test(svg)) return;
+      const blob = new Blob([svg.replace(/^\s*<svg(?![^>]*xmlns=)/, '<svg xmlns="http://www.w3.org/2000/svg"')], { type: "image/svg+xml" }), u = URL.createObjectURL(blob), im = await loadImg(u, 3000); URL.revokeObjectURL(u);
+      if (im) { x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 30; x.drawImage(im, cx - s / 2, cy - s / 2, s, s); x.restore(); } } catch {} }
+  async function cardWSlide(x, F, arg){
+    const [key, id] = String(arg).split("|"), D = wrapData(key); if (!D || !D.n) throw new Error("No finished books in this period yet.");
+    const S = wrapSlides(D), idx = Math.max(0, S.findIndex(s => s.id === id)), sl = S[idx] || S[0], X = wrapExtra(D), P = D.P, W = SC.W, H = SC.H;
+    wcBg(x, F, D, sl.a, sl.b, idx, S.length);
+    const cx = W / 2; let y;
+    switch (sl.id) {
+      case "intro": {
+        wcKick(x, F, X.who ? `${X.who}'s ${P.word} in books` : `My ${P.word} in books`, 420);
+        x.fillStyle = "#E9C77E"; x.font = `italic ${P.q ? 260 : 300}px ${F.d}`; x.textAlign = "center"; x.save(); x.shadowColor = hexOf(sl.a); x.shadowBlur = 80; x.fillText(wTitleOf(D).replace(/ \d{4}$/, ""), cx, 760); x.restore();
+        x.fillStyle = "#FBEFD8"; x.font = `italic 110px ${F.d}`; x.fillText("Wrapped", cx, 900);
+        x.fillStyle = "#C8B193"; x.font = `italic 40px ${F.d}`; x.fillText(P.q ? P.span : (X.done ? `${D.n} books · ${D.pages.toLocaleString()} pages` : `the story so far`), cx, 980);
+        await wcFam(x, cx, 1300, 380);
+        if (!famChosen) { wcSay(x, F, "A year of pages, told as a little story.", 1300); }
+        break; }
+      case "count": {
+        wcKick(x, F, "I finished", 420);
+        x.fillStyle = "#FBEFD8"; x.font = `500 330px ${F.d}`; x.textAlign = "center"; x.save(); x.shadowColor = hexOf(sl.a); x.shadowBlur = 60; x.fillText(String(D.n), cx, 740); x.restore();
+        wcKick(x, F, D.n === 1 ? "book" : "books", 810, "#C8B193");
+        const st = [D.pages && [D.pages.toLocaleString(), "pages"], D.mins >= 30 && [fmtMins(D.mins), "by candlelight"], D.avg && [D.avg.toFixed(1) + "★", "average"]].filter(Boolean);
+        st.forEach(([v, l], k) => { const X0 = W / (st.length + 1) * (k + 1); x.fillStyle = "rgba(255,240,210,.08)"; rr(x, X0 - 150, 900, 300, 200, 28); x.fill(); x.strokeStyle = "rgba(233,199,126,.35)"; x.lineWidth = 2; x.stroke();
+          x.fillStyle = "#FBEFD8"; fitFont(x, v, F.d, 72, 36, 270, ""); x.textAlign = "center"; x.fillText(v, X0, 1015); x.fillStyle = "#C8B193"; x.font = `600 22px ${F.c}`; x.fillText(l.toUpperCase(), X0, 1065); });
+        y = 1240; if (D.prevN) y = wcSay(x, F, D.n > D.prevN ? `${D.n - D.prevN} more than last ${P.word}.` : D.n === D.prevN ? `Exactly as many as last ${P.word}.` : `A gentler ${P.word} than the last, and that's fine.`, y) + 30;
+        if (X.stackCm >= 3) wcSay(x, F, `Stacked up, about ${X.stackCm} cm of paper.`, y, 38, "#C8B193");
+        break; }
+      case "months": {
+        wcKick(x, F, `My ${P.word}, month by month`, 420);
+        const mx = Math.max(...X.byMonth.map(m => m[1]), 1), n = X.byMonth.length, bw = (W - 200) / n, base = 1240, hMax = 640;
+        X.byMonth.forEach(([m, c], k) => { const bx = 100 + k * bw + bw * .14, w = bw * .72, h = Math.max(10, c / mx * hMax), pk = X.peaks.includes(m);
+          const gg = x.createLinearGradient(0, base - h, 0, base); gg.addColorStop(0, pk ? "#E9C77E" : hexOf(sl.a)); gg.addColorStop(1, pk ? "#C9822E" : hexOf(sl.b) + "AA"); x.fillStyle = gg; rr(x, bx, base - h, w, h, Math.min(16, w / 2)); x.fill();
+          x.fillStyle = pk ? "#E9C77E" : "#FBEFD8"; x.font = `600 ${n > 6 ? 34 : 44}px ${F.b}`; x.textAlign = "center"; if (c) x.fillText(String(c), bx + w / 2, base - h - 20);
+          x.fillStyle = "#C8B193"; x.font = `600 ${n > 6 ? 28 : 34}px ${F.c}`; x.fillText(W_MN[m].slice(0, n > 6 ? 1 : 3), bx + w / 2, base + 50); });
+        if (X.peak) { const yy = wcSay(x, F, X.peaks.length === 1 ? `${W_MFULL[X.peak[0]]} was my month:` : `My busiest months: ${X.peaks.map(m => W_MFULL[m]).join(", ")}`, 1420, 46, "#FBEFD8", 3); wcSay(x, F, `${X.peak[1]} book${X.peak[1] > 1 ? "s" : ""}${X.peaks.length > 1 ? " each" : ""}`, yy + 10, 50, "#E9C77E"); }
+        break; }
+      case "bookends": {
+        wcKick(x, F, "It all began with", 330);
+        const w = 330, h = 495; await drawCover(x, D.list[0], 110, 400, w, h); await drawCover(x, D.list.at(-1), W - 110 - w, 400 + 340, w, h);
+        x.save(); x.strokeStyle = "rgba(233,199,126,.6)"; x.lineWidth = 4; x.setLineDash([4, 16]); x.lineCap = "round"; x.beginPath(); x.moveTo(110 + w + 30, 650); x.quadraticCurveTo(W / 2, 640, W - 110 - w - 30, 980); x.stroke(); x.restore();
+        x.fillStyle = "#FBEFD8"; x.font = `italic 40px ${F.d}`; x.textAlign = "left"; textBlock(x, D.list[0].title, 110, 960, w + 60, 48, 3, "left");
+        x.textAlign = "right"; textBlock(x, D.list.at(-1).title, W - 110, 1300, w + 60, 48, 3, "right");
+        x.fillStyle = "#E9C77E"; x.font = `600 30px ${F.c}`; x.textAlign = "right"; if ("letterSpacing" in x) x.letterSpacing = "6px"; x.fillText("…AND ENDED WITH", W - 110, 712); if ("letterSpacing" in x) x.letterSpacing = "0px";
+        if (D.n > 2) wcSay(x, F, `…and ${D.n - 2} more book${D.n > 3 ? "s" : ""} in between.`, 1520, 40, "#C8B193");
+        break; }
+      case "fav": {
+        wcKick(x, F, `My favourite of the ${P.word}`, 300);
+        const w = 420, h = 630; await drawCover(x, D.fav, (W - w) / 2, 350, w, h);
+        y = wcBig(x, F, D.fav.title, 1090, 76); scStars(x, F, D.fav.rating, cx, y + 30, 60); y += 90;
+        D.best.slice(1, 5).forEach((b, k) => { const Y = y + k * 86; x.fillStyle = "rgba(255,240,210,.08)"; rr(x, 140, Y, W - 280, 70, 18); x.fill();
+          x.fillStyle = "#E9C77E"; x.font = `italic 36px ${F.d}`; x.textAlign = "left"; x.fillText(String(k + 2), 170, Y + 47); x.fillStyle = "#FBEFD8"; x.font = `34px ${F.b}`; const t = wrap(x, b.title, W - 520)[0]; x.fillText(t + (t !== b.title ? "…" : ""), 220, Y + 47);
+          x.fillStyle = "#E9C77E"; x.textAlign = "right"; x.font = `600 32px ${F.b}`; x.fillText(`${b.rating}★`, W - 170, Y + 47); });
+        break; }
+      case "genres": {
+        const gl = D.genres.slice(0, 5), g0 = 820 - gl.length * 60; wcKick(x, F, "I lived mostly in", g0); wcBig(x, F, D.genres[0][0], g0 + 150, 130, "#E9C77E", hexOf(sl.a));
+        scBars(x, F, gl, g0 + 400, (l, k) => scPal(k + 1));
+        break; }
+      case "tropes": {
+        wcKick(x, F, "The trope that had my heart", 600); y = wcBig(x, F, D.tropes[0][0], 760, 110, "#E9C77E", hexOf(sl.a));
+        x.font = `130px ${F.d}`; x.fillStyle = "#FF8FB1"; x.textAlign = "center"; x.fillText("♥", cx, y + 140);
+        if (D.tropes.length > 1) chipRow(x, F, D.tropes.slice(1).map(([t, n]) => n > 1 ? `${t} · ${n}` : t), y + 300);
+        break; }
+      case "feels": {
+        const L0 = feelLook(D.feels[0][0]); wcKick(x, F, "My books made me feel", 560);
+        x.font = `220px ${F.d}`; x.textAlign = "center"; x.fillStyle = hexOf(L0.c); x.save(); x.shadowColor = hexOf(L0.c); x.shadowBlur = 70; x.fillText(L0.g, cx, 840); x.restore();
+        wcBig(x, F, D.feels[0][0], 1000, 120, "#FBEFD8");
+        const tot = D.feels.reduce((s, [, v]) => s + v, 0); let fx = 120; x.save(); rr(x, 120, 1100, W - 240, 44, 22); x.clip(); D.feels.forEach(([f, v]) => { const w2 = (W - 240) * v / tot; x.fillStyle = hexOf(feelLook(f).c); x.fillRect(fx, 1100, w2 + 1, 44); fx += w2; }); x.restore();
+        if (D.feels.length > 1) chipRow(x, F, D.feels.slice(1).map(([f]) => `${feelLook(f).g} ${f}`), 1270, (t, k) => hexOf(feelLook(D.feels[k + 1][0]).c) + "44");
+        break; }
+      case "dna": {
+        const d0 = X.dna[0], d1 = X.dna[1] && X.dna[1].score > .12 ? X.dna[1] : null; wcKick(x, F, `This ${P.word} I was`, 500);
+        x.font = `240px ${F.d}`; x.textAlign = "center"; x.fillStyle = hexOf(d0.c); x.save(); x.shadowColor = hexOf(d0.c); x.shadowBlur = 80; x.fillText(d0.g, cx, 800); x.restore();
+        y = wcBig(x, F, hybridName(d0, d1), 960, 96, "#E9C77E"); if (d1) { x.fillStyle = "#C8B193"; x.font = `italic 38px ${F.d}`; x.fillText(`${d0.name} × ${d1.name}`, cx, y + 10); y += 50; }
+        y = wcSay(x, F, d0.d || "", y + 60, 40) + 30;
+        if (X.habits.length) chipRow(x, F, X.habits.slice(0, 3).map(h => `${h[0]} ${h[1]}`), y + 40);
+        break; }
+      case "author": {
+        wcKick(x, F, `My author of the ${P.word}`, 560); x.font = `160px ${F.d}`; x.fillStyle = "#E9C77E"; x.textAlign = "center"; x.fillText("✒", cx, 800);
+        y = wcBig(x, F, D.authors[0][0], 980, 110, "#E9C77E", hexOf(sl.a)); wcKick(x, F, `${D.authors[0][1]} book${D.authors[0][1] > 1 ? "s" : ""}`, y + 20, "#C8B193");
+        if (D.fresh.length) wcSay(x, F, `…and I met ${D.fresh.length} new author${D.fresh.length > 1 ? "s" : ""}${D.fresh.length <= 3 ? `: ${D.fresh.join(", ")}` : `, including ${D.fresh.slice(0, 3).join(", ")}`}.`, y + 160, 42);
+        break; }
+      case "records": {
+        const rec = wrapRecords(D).slice(0, 6), r0 = 960 - Math.ceil(rec.length / 2) * 180; wcKick(x, F, "My record book", r0 - 80);
+        rec.forEach(([l, v, s], k) => { const c = k % 2, r = Math.floor(k / 2), X0 = 100 + c * 450, Y0 = r0 + r * 360; x.fillStyle = "rgba(255,240,210,.08)"; rr(x, X0, Y0, 430, 330, 30); x.fill(); x.strokeStyle = "rgba(233,199,126,.35)"; x.lineWidth = 2; x.stroke();
+          x.fillStyle = "#E9C77E"; x.font = `600 24px ${F.c}`; x.textAlign = "center"; x.fillText(l.toUpperCase(), X0 + 215, Y0 + 70); x.fillStyle = "#FBEFD8"; fitFont(x, v, F.d, 46, 30, 380); const yy = textBlock(x, v, X0 + 215, Y0 + 150, 380, 52, 3); x.fillStyle = "#C8B193"; x.font = `30px ${F.b}`; if (s) x.fillText(s, X0 + 215, Math.min(Y0 + 300, yy + 30)); });
+        break; }
+      case "finale": default: {
+        wcKick(x, F, `That was my ${P.word}`, 300); x.fillStyle = "#E9C77E"; x.font = `italic 160px ${F.d}`; x.textAlign = "center"; x.save(); x.shadowColor = hexOf(sl.a); x.shadowBlur = 50; x.fillText(wTitleOf(D), cx, 480); x.restore();
+        const show = D.list.slice(-12), cols = show.length <= 4 ? Math.max(2, show.length) : show.length <= 9 ? 3 : 4, rows = Math.ceil(show.length / cols), cw = Math.min(230, (W - 220 - (cols - 1) * 22) / cols), ch = Math.min(cw * 1.5, (900 - (rows - 1) * 22) / rows), w = ch / 1.5, gx = (W - (cols * w + (cols - 1) * 22)) / 2;
+        await Promise.all(show.map((b, k) => drawCover(x, b, gx + (k % cols) * (w + 22), 560 + Math.floor(k / cols) * (ch + 22), w, ch)));
+        y = 560 + rows * (ch + 22) + 60; wcSay(x, F, `${D.n} books · ${D.pages.toLocaleString()} pages${D.avg ? ` · ${D.avg.toFixed(1)}★` : ""}`, y, 44, "#FBEFD8", 2);
+        wcSay(x, F, famChosen ? `“${famName(familiar)} is very proud of me.”` : "Here's to the next chapter.", y + 80, 38, "#C8B193", 2);
+      }
+    }
+  }
+  // the words that go with a card, ready to paste under the post
+  function cardCaption(kind, arg){
+    const tags = "#MyBookNook #bookstagram #booktok #reading";
+    try {
+      if (kind === "wslide" || kind === "wrap") { const [key, id] = String(arg).split("|"), D = wrapData(key), X = wrapExtra(D), T = wTitleOf(D), wt = `#${T.replace(/\s/g, "")}Wrapped`;
+        const L = { intro: `My ${T} in books, wrapped ✦`, count: `${D.n} books and ${D.pages.toLocaleString()} pages in ${T} 📚`, months: X.peak ? `${X.peakTxt} my biggest reading month${X.peaks.length > 1 ? "s" : ""} of ${T}` : `My ${T}, month by month`,
+          bookends: `Started ${T} with ${D.list[0].title} and ended it with ${D.list.at(-1).title}`, fav: D.fav ? `My favourite book of ${T}: ${D.fav.title} ★` : "", genres: D.genres[0] ? `In ${T} I lived mostly in ${D.genres[0][0]}` : "",
+          tropes: D.tropes[0] ? `The trope that had my heart in ${T}: ${D.tropes[0][0]} ♥` : "", feels: D.feels[0] ? `In ${T} my books mostly made me feel ${D.feels[0][0]}` : "",
+          dna: X.dna[0] ? `In ${T} I read like ${hybridName(X.dna[0], X.dna[1] && X.dna[1].score > .12 ? X.dna[1] : null)}` : "", author: D.authors[0] ? `My author of ${T}: ${D.authors[0][0]}` : "", records: `My ${T} reading records`, finale: `That was my ${T} in books ✦` };
+        return `${(kind === "wrap" ? `My ${T} wrapped: ${D.n} books, ${D.pages.toLocaleString()} pages` : L[id]) || `My ${T} wrapped`}\n\n${wt} #ReadingWrapped ${tags}`; }
+      if (kind === "book") { const b = books.find(z => z.id === arg); if (b) return `${b.shelf === "read" ? "Just finished" : b.shelf === "reading" ? "Currently reading" : "On my wishlist"}: ${b.title}${b.author ? ` by ${b.author}` : ""}${b.rating ? ` ${"★".repeat(Math.floor(b.rating))}${b.rating % 1 ? "½" : ""}` : ""}\n\n${tags}`; }
+      if (kind === "year") return `My ${arg} in books 📚\n\n#${arg}Reads ${tags}`;
+    } catch {}
+    return `${(CARDS[kind] || [""])[0]} ✦\n\n${tags}`;
+  }
+  async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch { try { const a = document.createElement("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select(); const ok = document.execCommand("copy"); a.remove(); return ok; } catch { return false; } } }
+  // every slide as its own image, shared together (Instagram turns several into a carousel)
+  async function shareWrapAll(key){
+    const D = wrapData(key); if (!D || !D.n) return; const S = wrapSlides(D), T = wTitleOf(D);
+    document.getElementById("share-ov")?.remove();
+    const ov = document.createElement("div"); ov.id = "share-ov"; ov.className = "shareov";
+    ov.innerHTML = `<div class="sharebox wide" role="dialog" aria-modal="true" aria-label="Share all cards"><div class="sharehead"><b>All ${S.length} cards</b><button class="iconbtn" type="button" data-sh="close" aria-label="Close">✕</button></div>
+      <div class="sharepre"><div class="progress dots famload">${famMini("happy")}<span class="shprog">Painting card 1 of ${S.length}</span><i class="famstack" aria-hidden="true">📚</i></div></div>
+      <div class="sharecap" hidden><textarea rows="3" aria-label="Caption">${esc(cardCaption("wrap", key))}</textarea><button class="btn small" type="button" data-sh="copy">❝ Copy caption</button></div>
+      <div class="sharebtns" hidden><button class="btn primary" type="button" data-sh="share">⤴ Share all</button><button class="btn" type="button" data-sh="save">⤓ Save all</button></div><p class="note sharenote">Story-sized pictures. Share several at once to post them as a carousel.</p></div>`;
+    document.body.append(ov);
+    const files = [], urls = [], close = () => { ov.remove(); urls.forEach(u => URL.revokeObjectURL(u)); };
+    ov.addEventListener("click", async e => {
+      if (e.target === ov || e.target.closest('[data-sh="close"]')) return close();
+      const a = e.target.closest("[data-sh]"); if (!a || !files.length) return;
+      if (a.dataset.sh === "copy") { toast(await copyText(ov.querySelector(".sharecap textarea").value) ? "Caption copied. Paste it under your post." : "Couldn't copy. Select the text and copy it yourself."); return; }
+      if (a.dataset.sh === "share") {
+        if (navigator.canShare && navigator.canShare({ files })) { copyText(ov.querySelector(".sharecap textarea").value); try { await navigator.share({ files, title: `My ${T} wrapped`, text: ov.querySelector(".sharecap textarea").value }); } catch {} return; }
+        toast("Your browser can't share pictures directly, so they're being saved instead.");
+      }
+      for (let k = 0; k < files.length; k++) { const l = document.createElement("a"); l.href = urls[k]; l.download = files[k].name; document.body.append(l); l.click(); l.remove(); await new Promise(r => setTimeout(r, 350)); }
+    });
+    try {
+      for (let k = 0; k < S.length; k++) {
+        if (!ov.isConnected) return; const p = ov.querySelector(".shprog"); if (p) p.textContent = `Painting card ${k + 1} of ${S.length}`;
+        const c = await makeCard("wslide", `${key}|${S[k].id}`), blob = await new Promise(res => c.toBlob(res, "image/png"));
+        files.push(new File([blob], `my-book-nook-${T.replace(/\s/g, "-").toLowerCase()}-wrapped-${String(k + 1).padStart(2, "0")}-${S[k].id}.png`, { type: "image/png" })); urls.push(URL.createObjectURL(blob));
+      }
+      ov.querySelector(".sharepre").innerHTML = `<div class="shthumbs">${urls.map((u, k) => `<img src="${u}" alt="Card ${k + 1}">`).join("")}</div>`;
+      ov.querySelector(".sharebtns").hidden = false; ov.querySelector(".sharecap").hidden = false;
+    } catch (err) { ov.querySelector(".sharepre").innerHTML = `<p class="note">${esc(err && err.message || "Couldn't paint the cards.")}</p>`; }
+  }
+  // the Wrapped card at the top of Stats (big in December and January, small the rest of the year)
+  function wrapHero(){
+    const { years } = wrapPeriods(); const now = new Date(), m = now.getMonth(), y = now.getFullYear();
+    const key = m === 0 ? String(y - 1) : String(y); if (!(m === 11 || m === 0) || !years.includes(key)) return "";
+    const D = wrapData(key); if (!D || !D.n) return ""; const seen = lsGet("reading-ledger-wrapseen", []).includes(key);
+    return `<button type="button" class="wraphero" data-wrap="${key}"><span class="whaur" aria-hidden="true"><i></i><i></i></span><span class="whk">✦ ${seen ? "Watch it again" : "It's ready"}</span>
+      <span class="why">${key}</span><span class="whw">Wrapped</span><span class="whs">${D.n} book${D.n > 1 ? "s" : ""} · ${D.pages.toLocaleString()} pages${D.fav ? ` · favourite: <i>${esc(D.fav.title)}</i>` : ""}</span><span class="whgo">${seen ? "↺ Open again" : "▶ Open your wrap"}</span>
+      <span class="whcov" aria-hidden="true">${D.list.slice(-3).map(b => `<span class="wcov">${coverHTML(b)}</span>`).join("")}</span></button>`;
+  }
+  function paintWrapRibbon(){ try {
+    let r = document.getElementById("wrapribbon"); const now = new Date(), m = now.getMonth(), key = String(m === 0 ? now.getFullYear() - 1 : now.getFullYear());
+    const show = (m === 11 || m === 0) && lsGet("reading-ledger-wrapribbon", "") !== key && wrapData(key)?.n;
+    if (!show) { r?.remove(); return; }
+    if (!r) { const now2 = document.getElementById("now"); if (!now2) return; r = document.createElement("div"); r.id = "wrapribbon"; now2.before(r); }
+    const seen = lsGet("reading-ledger-wrapseen", []).includes(key);
+    r.innerHTML = `<button type="button" class="wribbon" data-wrap="${key}"><i aria-hidden="true">✦</i><span><b>${key} Wrapped</b> ${seen ? "Watch your year again" : "Your year in books is ready"}</span><em>${seen ? "↺" : "Open"}</em></button><button type="button" class="wrx" data-wrapribbonx="${key}" aria-label="Hide">✕</button>`;
+  } catch {} }
+  document.addEventListener("click", e => { const x = e.target.closest("[data-wrapribbonx]"); if (x) { lsSet("reading-ledger-wrapribbon", x.dataset.wrapribbonx); document.getElementById("wrapribbon")?.remove(); } });
+  setTimeout(paintWrapRibbon, 300);
+  const STAT_IC = [[/sessions/i, "🕯"], [/pages finished|month/i, "▦"], [/trope/i, "♥"], [/feel/i, "☀"], [/verdict/i, "⚖"], [/versus|other readers/i, "◎"], [/series/i, "❧"], [/shel/i, "▤"], [/fiction/i, "✎"], [/genre/i, "✿"], [/length/i, "↕"], [/rating/i, "★"], [/author/i, "✒"], [/written/i, "⌛"], [/per year/i, "▥"], [/theme/i, "❖"], [/to-read/i, "⛰"], [/pace|speed/i, "⚡"]];
+  const statIcons = () => document.querySelectorAll("#view-stats .panel h3:not([data-ic])").forEach((h, k) => { const t = h.textContent || "", m = STAT_IC.find(([r]) => r.test(t)); h.dataset.ic = m ? m[1] : "✦"; h.style.setProperty("--icc", `var(--v${[4, 8, 6, 3, 5, 2, 1][k % 7]})`); });
+  try { const vs = document.getElementById("view-stats"); if (vs) new MutationObserver(statIcons).observe(vs, { childList: true, subtree: true }); } catch {} document.addEventListener("visibilitychange", () => { if (!document.hidden) paintWrapRibbon(); });
   // a wrap-up that has just become ready (the first three weeks after a quarter or year ends)
   function freshWrap(){
     const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate(); if (!(m % 3 === 0 && d <= 21)) return null;
@@ -8939,13 +9190,13 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
   }
   function wrapBar(){
     const { quarters, years } = wrapPeriods(); if (!quarters.length && !years.length) return "";
-    const fresh = freshWrap(), feat = [...new Set([fresh, quarters[0], years[0]].filter(Boolean))].slice(0, 3), lab = k => { const P = parsePeriod(k); return `${P.q ? `Q${P.q} ${P.y}` : `${P.y} wrapped`}${P.live ? " so far" : ""}`; };
+    const fresh = freshWrap(), feat = [...new Set([fresh, quarters[0], years[0]].filter(Boolean))].slice(0, 3), lab = k => { const P = parsePeriod(k); return `${P.q ? `Q${P.q} ${P.y}` : `${P.y} wrapped`}${P.live && !(!P.q && new Date().getMonth() === 11 && new Date().getDate() >= 15) ? " so far" : ""}`; };
     const rest = [...quarters, ...years].filter(k => !feat.includes(k));
     return `<div class="wrapbar"><div class="wbtxt"><span class="label">✦ Wrap-ups</span><b>Your reading, told as a little story</b></div><div class="wbbtns">
       ${feat.map(k => `<button type="button" class="btn small${k === fresh ? " primary wnew" : ""}" data-wrap="${k}">${k === fresh ? "✦ New · " : ""}${lab(k)}</button>`).join("")}
       ${rest.length ? `<select class="sort" data-wrapsel aria-label="Earlier wrap-ups"><option value="">Earlier…</option>${rest.map(k => `<option value="${k}">${lab(k)}</option>`).join("")}</select>` : ""}</div></div>`;
   }
-  document.addEventListener("click", e => { const w = e.target.closest("[data-wrap]"); if (w) openWrap(w.dataset.wrap); });
+  document.addEventListener("click", e => { const w = e.target.closest("[data-wrap]"); if (w) { openWrap(w.dataset.wrap); setTimeout(paintWrapRibbon, 50); } });
   document.addEventListener("change", e => { if (e.target.matches?.("[data-wrapsel]") && e.target.value) { openWrap(e.target.value); e.target.value = ""; } });
   setTimeout(() => { try { const k = freshWrap(); if (k) toast(`✦ Your ${parsePeriod(k).q ? parsePeriod(k).label : parsePeriod(k).y} wrap-up is ready. Find it in Stats.`, 6000); } catch {} }, 4000);
 
@@ -9027,7 +9278,7 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     for (const [l, v] of lines) { if (y > SC.H - 260) break; x.fillStyle = SC.muted; x.font = `600 22px ${F.c}`; x.textAlign = "center"; x.fillText(l, SC.W / 2, y); x.fillStyle = SC.cream; fitFont(x, v, F.d, 46, 32, SC.W - 200); x.fillText(v, SC.W / 2, y + 54); y += 108; }
     scFooter(x, F);
   }
-  Object.assign(CARDS, { stats: ["My reading stats", cardStats], tropes: ["My favourite tropes", cardTropes], feelings: ["How books made me feel", cardFeel], taste: ["My genres & authors", cardTaste], tbr: ["My to-read pile", cardTbr], wrap: ["My wrap-up", cardWrap] });
+  Object.assign(CARDS, { stats: ["My reading stats", cardStats], tropes: ["My favourite tropes", cardTropes], feelings: ["How books made me feel", cardFeel], taste: ["My genres & authors", cardTaste], tbr: ["My to-read pile", cardTbr], wrap: ["My wrap-up", cardWrap], wslide: ["Wrapped card", cardWSlide] });
   function statShareStrip(scope){
     const s = String(scope); return `<div class="sharestrip"><span class="label">⤴ Share a card</span><div class="ssbtns">
       <button type="button" data-share="stats" data-id="${s}">📊 My stats</button><button type="button" data-share="taste" data-id="${s}">📚 Genres & authors</button><button type="button" data-share="tropes" data-id="${s}">♥ Tropes</button>
@@ -9197,8 +9448,20 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     if (k === "start") { const b = books.find(x => x.id === a.dataset.id); if (!b) return; b.shelf = "reading"; b.started = todayISO(); b.currentPage = 0; save(); render(); this.remove(); toast(`${b.title} is on your Currently reading shelf. Enjoy!`); setTimeout(() => $("#now")?.scrollIntoView({ behavior: "smooth", block: "center" }), 200); }
   }
   // ================= version & what's new =================
-  const APP_VERSION = "4.20";
+  const APP_VERSION = "4.22";
   const CHANGELOG = [
+    ["4.22", "30 Dec 2026", "Your year, Wrapped", [
+      "Wrapped is now a proper story: moving colours, numbers that count up, and it plays by itself (hold the screen to pause, or tap ❚❚)",
+      "New slides: your year month by month, the trope that had your heart, how your books made you feel, and the reader you were this year",
+      "Every slide has its own ⤴ Share button that paints a story-sized picture of it for Instagram, TikTok or WhatsApp",
+      "Share all your cards at once (they post as a carousel), with a caption ready to copy; every other share card now comes with a caption too",
+      "A big Wrapped card at the top of Stats, and a little ribbon on the Nook in December and January",
+      "Stats sections each have their own little icon, and app tips no longer pop up over your Wrapped",
+    ]],
+    ["4.21", "16 Nov 2026", "Neat shelves by default", [
+      "Every book stands straight and upright again, for everyone",
+      "Like the lived-in look? Turn on Decorate shelves → Spines → Lived-in shelves for little piles and books leaning on them",
+      "A book you laid flat yourself still lies flat, neatly lined up, with nothing leaning on it"]],
     ["4.20", "13 Nov 2026", "You decide which books lie flat", [
       "Open any book → Cover → On the shelf: Standing up, Lying flat, or let the shelf decide. Flat books next to each other make a pile, and the book beside a pile leans on it",
       "Long titles on painted spines borrow room from the picture below, so they stay readable, and pale spines no longer hide their title",
@@ -10284,7 +10547,7 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     panel.classList.add("tabbed"); show(cur);
   })();
   // ================= undo for the bookcase: step back through shelf changes =================
-  const UNDO_KEYS = ["reading-ledger-spinestyle", "reading-ledger-flatstacks", "reading-ledger-decor", "reading-ledger-arrange", "reading-ledger-case", "reading-ledger-casedesign", "reading-ledger-lights", "reading-ledger-plank", "reading-ledger-shelfmax", "reading-ledger-spines"];
+  const UNDO_KEYS = ["reading-ledger-spinestyle", "reading-ledger-livedin", "reading-ledger-decor", "reading-ledger-arrange", "reading-ledger-case", "reading-ledger-casedesign", "reading-ledger-lights", "reading-ledger-plank", "reading-ledger-shelfmax", "reading-ledger-spines"];
   const undoStack = []; let undoCur = null, undoBusy = false, undoT = null;
   const shelfSig = () => books.map(b => `${b.id}:${b.shelf}:${b.order ?? ""}:${b.onShelf ? 1 : 0}:${b.spineCustom || ""}`).join("|") + "#" + UNDO_KEYS.map(k => localStorage.getItem(k) || "").join("#");
   const takeShelf = () => ({ sig: shelfSig(), books: JSON.stringify(books), keys: Object.fromEntries(UNDO_KEYS.map(k => [k, localStorage.getItem(k)])) });
@@ -10318,7 +10581,7 @@ el.innerHTML = head + packHTML + cardsHeader() + `<div class="panel charadd"><h2
     try {
       books = JSON.parse(st.books);
       for (const k of UNDO_KEYS) { if (st.keys[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, st.keys[k]); }
-      decor = lsGet(KEY_DECOR, null); arrangeBy = lsGet(KEY_ARR, "date"); spineStyle = lsGet(KEY_SPSTY, "theme"); flatOn = lsGet(KEY_FLAT, true); caseTheme = lsGet(KEY_CASE, "library"); if (!CASES[caseTheme]) caseTheme = "library";
+      decor = lsGet(KEY_DECOR, null); arrangeBy = lsGet(KEY_ARR, "date"); spineStyle = lsGet(KEY_SPSTY, "theme"); flatOn = lsGet(KEY_FLAT, false); caseTheme = lsGet(KEY_CASE, "library"); if (!CASES[caseTheme]) caseTheme = "library";
       shelfMax = lsGet("reading-ledger-shelfmax", "auto"); spineMode = lsGet(KEY_SPINE, "genre");
       try { caseDesign = lsGet(KEY_DESIGN, "arch"); lightStyle = lsGet(KEY_LIGHTS, "theme"); plank = lsGet(KEY_PLANK, plank); } catch {}
       save(); decorateCase(); paintArrange(); paintShelfMax(); paintSpineMode(); paintSpineNote();
