@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ver="4.25">
+<html lang="en" data-ver="4.26">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -3695,6 +3695,16 @@ body.mnav .familiar.docked:not(.open):not(.peek) :is(.cushion,.famfloor,.famprop
 body.mnav.duck .familiar.docked:not(.open):not(.peek){transform:translateY(38px)}
 @media (prefers-reduced-motion:reduce){body.mnav .familiar.docked{transition:none!important}}
 @media (min-width:761px){body.inroom.shelfroom #bookcase.rl::before,body.inroom #bookcase.rl::after{display:none}body.inroom #bookcase.rl{box-shadow:none;padding-bottom:14px}body.inroom #bookcase.rl .rprop{bottom:6px}}
+/* ===== v4.26: the hallway ===== */
+.hallway{position:relative;width:100vw;margin:-6px 0 18px calc(50% - 50vw);container-type:inline-size;user-select:none;-webkit-user-select:none}.hallway>svg{display:block;width:100%;height:auto}
+.hlit{position:absolute;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .18s}.hlit:active{transform:scale(.97)}.hlit:focus-visible{outline:3px solid #F1CB7F;outline-offset:3px;border-radius:8px}
+.hltag{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;padding:3px 11px 4px;border-radius:4px;background:#F3DFB4;color:#3B2316;box-shadow:0 3px 8px rgba(0,0,0,.32);line-height:1.15}.hltag b{font:600 15.500px/1.2 var(--f-body)}.hltag small{font-size:12.500px;color:#6A4A32}
+.hlit.low .hltag{top:auto;bottom:6px;min-width:84px}.hallway .hlit[data-mroom="authors"] .hltag{top:calc(100% + 3px)}
+.hlcal{position:absolute;inset:0;display:flex;flex-direction:column;color:#3B2316}.hlcal b{height:23%;display:grid;place-items:center;color:#FFF6E6;font:italic 600 4.300cqw/1 var(--f-display)}.hlcal span{flex:1;display:grid;grid-template-columns:repeat(7,1fr);align-content:center;padding:0 5%;row-gap:.5cqw}.hlcal i{font:500 2.450cqw/1.3 var(--f-body);text-align:center;font-style:normal}.hlcal i.t{background:#9A2438;color:#fff;border-radius:50%}
+.hlglyph{position:absolute;inset:0;display:grid;place-items:center;font-size:15cqw;line-height:1;text-shadow:0 0 14px rgba(255,255,255,.7);filter:saturate(1.1)}
+.hlcov{position:absolute;inset:8% 9%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;justify-items:center}.hlcov>span{display:block;height:100%;aspect-ratio:2/3;overflow:hidden}.hlcov .cover{--fs:5px;width:100%;height:100%;border-radius:1px}
+.hlau{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);place-items:center}.hlau i{display:grid;place-items:center;width:13.200cqw;height:16.500cqw;border-radius:50%;background:#F5ECDA;color:#5A2B1C;font:italic 600 6cqw/1 var(--f-display)}.hlau i:nth-child(2){background:#DDE6DC}.hlau i:nth-child(3){background:#EEDCD2}.hlau i:nth-child(1){transform:translateX(-1.300cqw)}.hlau i:nth-child(3){transform:translateX(1.300cqw)}
+@media (max-width:380px){.hltag{padding:2px 8px 3px}.hltag b{font-size:14px}.hltag small{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -3824,6 +3834,6 @@ body.mnav.duck .familiar.docked:not(.open):not(.peek){transform:translateY(38px)
 <div id="modal-root"></div>
 
 <script defer src="art.eef59d257e.js"></script>
-<script defer src="app.89a5ee6470.js"></script>
+<script defer src="app.80239f298f.js"></script>
 </body>
 </html>
