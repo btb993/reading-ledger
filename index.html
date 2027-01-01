@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ver="4.39">
+<html lang="en" data-ver="4.40">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -4192,6 +4192,13 @@ body:not(.famtalk) .d-nap .a3art .a3lid{animation:none!important;transform:scale
 .clit.on::after{content:"";position:absolute;right:6px;top:6px;width:21px;height:21px;border-radius:50%;background:#F2D58E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.500l3.500 3.500L15 6.500' fill='none' stroke='%233B2316' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 @media (max-width:760px){.clin{gap:7px;padding:0;background:none;border-radius:0;overflow:visible}.clz,.clz+.clz{flex:var(--n) var(--n) calc(var(--n)*33.300% - 8px);padding:9px 7px 10px}.clz>div{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.clz h3{font-size:16px}}
 .clnone{text-align:center;line-height:1.3}@media (max-width:760px){.clnone{text-align:left}.clit{font-size:14.500px;padding-inline:2px}}
+/* ===== v4.40: lists and picks ===== */
+.bklsec{margin:0 0 30px}.bklsec>h3{margin:0 0 13px;font:italic 600 25px/1.150 var(--f-display)}.bklgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}.bklcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 15px 14px;border:1px solid var(--line);border-radius:19px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;min-width:0;transition:transform .18s,box-shadow .18s}.bklcard:hover{transform:translateY(-3px);box-shadow:0 9px 20px rgba(50,25,10,.16)}.bklcard b{font:600 18px/1.200 var(--f-display)}.bklcard small{font:500 15.500px/1.250 var(--f-body);color:var(--muted)}.bklfan{align-self:center;position:relative;display:block;width:172px;height:128px;margin-bottom:12px}.bklfan>span{position:absolute;bottom:0;left:45px;width:82px;transform-origin:50% 100%}.bklfan>span:nth-child(1){z-index:3}.bklfan>span:nth-child(2){transform:translateX(-44px) rotate(-7deg) scale(.88);z-index:2}.bklfan>span:nth-child(3){transform:translateX(44px) rotate(7deg) scale(.88);z-index:1}.bklfan .cover{--fs:7px;width:100%;box-shadow:0 3px 9px rgba(30,12,6,.38)}.bklbar{display:block;width:100%;height:5px;margin-top:auto;border-radius:3px;background:color-mix(in srgb,var(--accent) 15%,var(--bg));overflow:hidden;translate:0 5px}.bklbar em{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.bklhead{margin-bottom:17px}.bklhead h2{margin:13px 0 4px;font:italic 600 32px/1.100 var(--f-display)}.bklhead p{margin:0;font-size:16.500px;line-height:1.400;color:var(--muted)}.bklback{min-height:42px;border-radius:13px;font-size:16px}.bkltools{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}.bkltools .btn{min-height:42px;border-radius:13px}
+.bklrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:12px}.bklrow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:15px;align-items:start;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--paper)}.bklrow .rcov{padding:0;border:0;background:none;cursor:pointer;width:84px}.bklrow .cover{--fs:8px;width:84px}.bklt{display:block;padding:0;border:0;background:none;color:var(--ink);font:600 20px/1.160 var(--f-display);text-align:left;cursor:pointer}.bklrow .ra{font-size:16px;margin-top:2px}.bklser{font-size:15px;color:var(--muted);line-height:1.250;margin-top:1px}.bklm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;margin-top:7px}.bklm .gr{font-size:15px}.bklw{margin:6px 0 0;font-size:15.500px;line-height:1.300;color:var(--muted)}.bklaw{display:inline-block;margin-bottom:3px;font:600 15px/1.200 var(--f-body);color:var(--accent)}.bklrow .rsadd{position:static;width:44px;height:44px}.bklmine{padding:6px 10px;border-radius:10px;font:600 15px/1.100 var(--f-body);background:color-mix(in srgb,var(--gold2) 26%,var(--paper));white-space:nowrap}.bklmine.read{background:color-mix(in srgb,#4E8A5A 24%,var(--paper))}.bklfoot{margin-top:15px}
+.rgr{font-size:15px;white-space:nowrap}.rgr i{font-style:normal;color:var(--muted)}.rsi .rmatch{display:block}.rhf a{color:inherit}.moods .msep{flex:none;width:1px;height:26px;align-self:center;background:var(--line)}
+@media (max-width:760px){.bklgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.bklcard{padding:13px 11px 12px;border-radius:17px}.bklcard b{font-size:17px}.bklfan{width:138px;height:107px;margin-bottom:9px}.bklfan>span{left:36px;width:66px}.bklfan>span:nth-child(2){transform:translateX(-34px) rotate(-7deg) scale(.88)}.bklfan>span:nth-child(3){transform:translateX(34px) rotate(7deg) scale(.88)}.bklrows{grid-template-columns:minmax(0,1fr);gap:0}.bklrow{grid-template-columns:70px minmax(0,1fr) auto;gap:13px;padding:14px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}.bklrow .rcov,.bklrow .cover{width:70px}.bklhead h2{font-size:28px}.bkltools .seg{width:100%;display:grid;grid-auto-flow:column}.bkltools .seg button{min-height:42px;font-size:15.500px;padding:0 6px}}
+.rhero .rgr,.rhero .rgr i{color:#F0D9A0}.bkltools .seg button{font-size:15.500px;min-height:40px}
 </style>
 </head>
 <body>
@@ -4310,6 +4317,6 @@ body:not(.famtalk) .d-nap .a3art .a3lid{animation:none!important;transform:scale
 <div id="modal-root"></div>
 
 <script defer src="art.eef59d257e.js"></script>
-<script defer src="app.26b47597c2.js"></script>
+<script defer src="app.d9abd1d694.js"></script>
 </body>
 </html>
